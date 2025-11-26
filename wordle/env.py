@@ -22,7 +22,6 @@ class Guess:
 
         self.reset()
 
-        guess = guess.strip().lower()
         self.guess = guess
         if len(guess) != 5:
             return -1.0
@@ -53,7 +52,7 @@ class Guess:
 
         if self.word == guess:
             self.guessed = True
-            reward = 7
+            reward = 7.0
 
         return reward
     
@@ -102,8 +101,15 @@ class Wordle:
 
     def step(self, action: str):
         guesser = Guess(self.word)
+        action = action.strip().lower()
+        
+        if action not in self.words:
+            return -1.0, f"not a valid word\nenter your next guess:", self.chances_left == 0, None 
+        
         reward = guesser.reward(action)
         self.chances_left -= 1
+        chance_penalty = -0.1 * (6 - self.chances_left)
+        reward += chance_penalty
         terminated = guesser.guessed or self.chances_left == 0
         self.guess_list.append(guesser)
 
